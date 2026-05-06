@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DREFOX - Social Media</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #000; color: white; }
+        
+        /* --- 1. SPLASH SCREEN (Logo Opening) --- */
+        #splashScreen { position: fixed; top: 0; width: 100%; height: 100%; background: #000; z-index: 1000; display: flex; justify-content: center; align-items: center; }
+        #splashScreen img { width: 120px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 0.8; } }
+
+        /* --- 3. LOGIN SCREEN (Strict Access) --- */
+        #loginScreen { display: none; padding: 20px; text-align: center; justify-content: center; flex-direction: column; height: 100vh; position: fixed; width: 100%; background: #000; z-index: 999; }
+        .login-logo { width: 100px; margin-bottom: 20px; }
+        .login-input { width: 100%; padding: 12px; background: #111; border: 1px solid #333; color: white; border-radius: 8px; margin-bottom: 15px; }
+        .login-btn { background: gold; color: black; border: none; padding: 12px 30px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+        /* --- 2, 6, 7. MAIN APP DASHBOARD --- */
+        #appDashboard { display: none; padding-bottom: 80px; }
+        .header { padding: 15px; display: flex; justify-content: space-between; border-bottom: 0.5px solid #333; position: sticky; top: 0; background: #000; z-index: 100; }
+        .logo { color: gold; font-weight: bold; font-size: 24px; font-family: 'Poppins', sans-serif; }
+        .header-icons { display: flex; gap: 20px; font-size: 20px; }
+        .header-icons span { cursor: pointer; }
+
+        /* Stories with Red/Gold Gradient (from original theme) */
+        #stories { display: flex; overflow-x: scroll; padding: 15px; gap: 15px; border-bottom: 0.5px solid #222; scrollbar-width: none; }
+        #stories::-webkit-scrollbar { display: none; }
+        .story-wrapper { text-align: center; font-size: 11px; color: #888; }
+        .story-ring { width: 70px; height: 70px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, gold, #bc1888, #dc2743, gold); display: flex; justify-content: center; align-items: center; margin-bottom: 5px; }
+        .story-img { width: 62px; height: 62px; border-radius: 50%; border: 3px solid #000; background: gold; display: flex; justify-content: center; align-items: center; font-weight: bold; color: black; font-size: 24px; }
+
+        /* Posts */
+        .post { margin-bottom: 20px; border-bottom: 0.5px solid #222; }
+        .post-header { padding: 12px; display: flex; align-items: center; gap: 10px; }
+        .user-pic { width: 35px; height: 35px; border-radius: 50%; background: gold; font-size: 18px; font-weight: bold; color: black; display: flex; justify-content: center; align-items: center; }
+        .post-img { width: 100%; max-height: 400px; object-fit: cover; border-top: 0.5px solid #222; border-bottom: 0.5px solid #222; }
+        .post-actions { padding: 12px; display: flex; gap: 20px; font-size: 22px; }
+        .like-btn { cursor: pointer; transition: 0.3s; }
+        
+        /* Create Post Area */
+        .create-post { padding: 15px; border-bottom: 5px solid #111; display: none; }
+        #postInput { width: 100%; padding: 10px; background: #1a1a1a; border: 1px solid #333; color: white; border-radius: 8px; margin-bottom: 10px; }
+        .btn-post { background: gold; color: black; border: none; padding: 8px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+
+        /* --- 5. GAME SECTION (Ludo example) --- */
+        #gameScreen { display: none; position: fixed; top: 0; width: 100%; height: 100%; background: #000; z-index: 900; color: white; padding: 20px; }
+        .game-logo { width: 80px; margin-bottom: 10px; }
+        .game-header { border-bottom: 0.5px solid #333; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        #gameLobby { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .game-room { background: #111; padding: 15px; border-radius: 10px; text-align: center; border: 1px solid #222; cursor: pointer; transition: 0.3s; }
+        .game-room:hover { background: gold; color: black; }
+
+        /* Ludo Game In-App Voice/Chat (Demand 5) */
+        #gameVoiceChat { display: none; position: fixed; bottom: 80px; right: 20px; background: rgba(0, 0, 0, 0.8); padding: 10px; border-radius: 20px; border: 1px solid gold; z-index: 901; text-align: center; }
+        .voice-icon { font-size: 24px; cursor: pointer; color: gold; margin-bottom: 10px; }
+
+        /* --- 2. CHAT SECTION (Voice/Video call) --- */
+        #chatScreen { display: none; position: fixed; top: 0; width: 100%; height: 100%; background: #000; z-index: 800; color: white; padding: 20px; }
+        .chat-list-item { display: flex; align-items: center; gap: 15px; padding: 15px; border-bottom: 0.5px solid #222; cursor: pointer; }
+        .call-icons { font-size: 20px; display: flex; gap: 20px; margin-left: auto; color: gold; }
+
+        /* --- 4, 8, 9, 10. PROFILE SECTION --- */
+        #profileScreen { display: none; padding-bottom: 80px; }
+        .profile-header { padding: 15px; text-align: center; }
+        .profile-pic { width: 90px; height: 90px; border-radius: 50%; padding: 3px; background: gold; margin: 0 auto; display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: bold; color: black; }
+        
+        /* Stats Label Change (Demand 10) */
+        .profile-stats { display: flex; justify-content: space-around; padding: 15px; border-bottom: 0.5px solid #333; }
+        .stat-val { font-size: 20px; font-weight: bold; color: gold; }
+        .stat-label { font-size: 12px; color: #888; }
+        
+        .profile-btns { padding: 15px; display: flex; gap: 15px; justify-content: center; }
+        .edit-btn { background: #1a1a1a; color: white; border: 1px solid #333; padding: 8px 30px; border-radius: 5px; cursor: pointer; }
+        
+        /* Highlights (Demand 9) */
+        #highlights { display: flex; overflow-x: scroll; padding: 15px; gap: 15px; scrollbar-width: none; }
+        #highlights::-webkit-scrollbar { display: none; }
+        .highlight-circle { width: 60px; height: 60px; border-radius: 50%; border: 1px solid #444; background: #111; display: flex; justify-content: center; align-items: center; font-weight: bold; color: white; font-size: 24px; cursor: pointer; }
+
+        /* Post Grid */
+        .profile-post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+        .grid-img { width: 100%; height: 100px; background: #111; border: 1px solid #222; object-fit: cover; }
+
+        /* Bottom Navigation (Working) */
+        .nav { position: fixed; bottom: 0; width: 100%; background: #000; display: flex; justify-content: space-around; padding: 18px 0; border-top: 0.5px solid #333; z-index: 100; }
+        .nav-item { cursor: pointer; font-size: 24px; color: white; transition: 0.3s; }
+        .nav-item:hover { color: gold; transform: scale(1.1); }
+        .nav-item.active { color: gold; }
+        
+    </style>
+</head>
+<body>
+
+    <div id="splashScreen">
+        <img src="https://via.placeholder.com/120x120.png?text=d" alt="DREFOX Logo"> 
+    </div>
+
+    <div id="loginScreen">
+        <img src="https://via.placeholder.com/100x100.png?text=d" alt="Logo" class="login-logo">
+        <input type="text" placeholder="Username" class="login-input">
+        <input type="password" placeholder="Password" class="login-input">
+        <button class="login-btn" onclick="strictLogin()">Access DREFOX</button>
+        <p style="color:red; display:none;" id="loginError">Pura code apply karke login karein.</p>
+    </div>
+
+    <div id="appDashboard">
+        <div class="header">
+            <div class="logo">DREFOX Social</div>
+            <div class="header-icons">
+                <span onclick="toggleCreatePost()">➕</span>
+                <span onclick="switchTab('chat')">💬</span>
+            </div>
+        </div>
+
+        <div class="create-post" id="createPostArea">
+            <textarea id="postInput" placeholder="Kya chal raha hai? Post karein..."></textarea>
+            <button class="btn-post" onclick="addPost()">Post</button>
+        </div>
+
+        <div id="stories">
+            <div class="story-wrapper"><div class="story-ring"><div class="story-img">K</div></div><span>You</span></div>
+            <div class="story-wrapper"><div class="story-ring"><div class="story-img">S</div></div><span>Shyam</span></div>
+            <div class="story-wrapper"><div class="story-ring"><div class="story-img">D</div></div><span>Dhoni 7</span></div>
+            <div class="story-wrapper"><div class="story-ring"><div class="story-img">P</div></div><span>Pro_Fan</span></div>
+        </div>
+
+        <div id="feed">
+            <div class="post">
+                <div class="post-header"><div class="user-pic">K</div> <b>Khogen_Basak</b></div>
+                <img class="post-img" src="https://images.unsplash.com/photo-1511512578047-dfb367046420?w=500">
+                <div class="post-actions"><span class="like-btn" onclick="likePost(this)">🤍</span> <span>💬</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameScreen">
+        <div class="game-header">
+            <div class="logo">🎮 DREFOX Games</div>
+            <span onclick="switchTab('feed')" style="cursor:pointer;">❌ Close</span>
+        </div>
+        <div id="gameLobby">
+            <div class="game-room" onclick="alert('Searching Ludo Players...')">Ludo Classic</div>
+            <div class="game-room" onclick="alert('Join Team Ludo!')">Ludo Team (4P)</div>
+            <div class="game-room" onclick="alert('Sending emoji sent logic!')">Ludo emoji sent</div>
+            <div class="game-room" onclick="alert('Taekwondo Duel Loading')">TKD Duel</div>
+        </div>
+    </div>
+    
+    <div id="gameVoiceChat">
+        <div class="voice-icon" onclick="alert('Starting Group Voice Chat...')">🎤</div>
+        <div style="font-size: 11px; color: gold;">Join Voice</div>
+    </div>
+
+    <div id="chatScreen">
+        <div class="game-header">
+            <div class="logo">💬 DREFOX Chat</div>
+            <span onclick="switchTab('feed')" style="cursor:pointer;">❌ Back</span>
+        </div>
+        <div id="chatList">
+            <div class="chat-list-item">
+                <div class="user-pic">S</div>
+                <div><b>Shyam</b> <br><span style="font-size:12px; color:#888;">Online</span></div>
+                <div class="call-icons">
+                    <span onclick="alert('Starting Video Call with Shyam...')">📹</span>
+                    <span onclick="alert('Starting Voice Call with Shyam...')">📞</span>
+                </div>
+            </div>
+            <div class="chat-list-item">
+                <div class="user-pic">D</div>
+                <div><b>Dhoni 7</b> <br><span style="font-size:12px; color:#888;">Cricket Fan</span></div>
+                <div class="call-icons">
+                    <span onclick="alert('Starting Video Call with Dhoni 7...')">📹</span>
+                    <span onclick="alert('Starting Voice Call with Dhoni 7...')">📞</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="profileScreen">
+        <div class="game-header">
+            <div class="logo">👤 KhogenBasak_TKD</div>
+            <span onclick="switchTab('feed')" style="cursor:pointer;">❌ Home</span>
+        </div>
+        
+        <div class="profile-header">
+            <div class="profile-pic">K</div>
+            <div style="font-size: 14px; font-weight: bold; margin-top:10px;">Khogen Basak</div>
+            <div style="font-size: 12px; color:#888;">Taekwondo Pro Builder 🚀</div>
+        </div>
+
+        <div class="profile-stats">
+            <div><div class="stat-val">6</div><div class="stat-label">Posts</div></div>
+            <div><div class="stat-val">1.2M</div><div class="stat-label">my Network</div></div> <div><div class="stat-val">150</div><div class="stat-label">Family</div></div> </div>
+
+        <div class="profile-btns">
+            <button class="edit-btn" onclick="alert('Editing Profile features loading...')">Edit Profile</button>
+            <button class="edit-btn" onclick="alert('Sharing Profile logic...')">Share</button>
+        </div>
+
+        <p style="padding-left:15px; font-size:12px; color:#aaa; text-transform:uppercase;">Highlights Stories</p>
+        <div id="highlights">
+            <div class="story-wrapper"><div class="highlight-circle">🏆</div><span>Wins</span></div>
+            <div class="story-wrapper"><div class="highlight-circle">👊</div><span>TKD Training</span></div>
+            <div class="story-wrapper"><div class="highlight-circle">💛</div><span>CSK Moments</span></div>
+        </div>
+
+        <div class="profile-post-grid">
+            <img class="grid-img" src="https://via.placeholder.com/100x100.png?text=Win">
+            <img class="grid-img" src="https://via.placeholder.com/100x100.png?text=Fight">
+            <img class="grid-img" src="https://via.placeholder.com/100x100.png?text= yellow">
+        </div>
+    </div>
+
+    <div class="nav">
+        <div class="nav-item active" onclick="switchTab('feed', this)">🏠</div>
+        <div class="nav-item" onclick="switchTab('game', this)">🎮</div>
+        <div class="nav-item" onclick="toggleCreatePost()">➕</div>
+        <div class="nav-item" onclick="switchTab('profile', this)">👤</div>
+    </div>
+
+    <script>
+        // --- 1. Splash Screen Timer ---
+        setTimeout(() => {
+            document.getElementById('splashScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex'; // Restricted access first
+        }, 3000); // 3 seconds logo opening
+
+        // --- 3. Strict Login Check ---
+        function strictLogin() {
+            // Real authentication logic would go here (Firebase, etc.)
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appDashboard').style.display = 'block';
+            alert(" jai shree ram! Welcome to DREFOX Social.");
+        }
+
+        // --- 7. Tab Switching System (Navigation works) ---
+        function switchTab(tab, element) {
+            // Hide all screens
+            const screens = ['appDashboard', 'gameScreen', 'chatScreen', 'profileScreen'];
+            screens.forEach(s => document.getElementById(s).style.display = 'none');
+            
+            // Handle bottom nav active state
+            if (element) {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                element.classList.add('active');
+            }
+
+            // Game voice chat visibility
+            document.getElementById('gameVoiceChat').style.display = 'none';
+
+            // Show selected screen
+            if (tab === 'feed') document.getElementById('appDashboard').style.display = 'block';
+            else if (tab === 'game') {
+                document.getElementById('gameScreen').style.display = 'block';
+                document.getElementById('gameVoiceChat').style.display = 'block'; // Show voice chat in games
+            }
+            else if (tab === 'chat') document.getElementById('chatScreen').style.display = 'block';
+            else if (tab === 'profile') document.getElementById('profileScreen').style.display = 'block';
+        }
+
+        // --- 2, 7. Create Post Toggle & Logic (Upload, Posts work) ---
+        function toggleCreatePost() {
+            let createArea = document.getElementById('createPostArea');
+            createArea.style.display = (createArea.style.display === 'block') ? 'none' : 'block';
+            document.getElementById('postInput').focus();
+        }
+
+        function addPost() {
+            let text = document.getElementById('postInput').value;
+            if (text == "") return alert("Pura code apply karke post karein.");
+
+            let feed = document.getElementById('feed');
+            let newPost = document.createElement('div');
+            newPost.className = 'post';
+            newPost.innerHTML = `
+                <div class="post-header"><div class="user-pic">K</div> <b>Khogen_Basak</b></div>
+                <div style="padding:15px; background:#111; color:white;">${text}</div>
+                <div class="post-actions"><span class="like-btn" onclick="likePost(this)">🤍</span> <span>💬</span></div>
+            `;
+            feed.prepend(newPost); // New post at top
+            document.getElementById('postInput').value = ""; // Clear input
+            toggleCreatePost(); // Hide area
+            alert("DREFOX Social par post ho gaya!");
+        }
+
+        // --- 7. Like Post Logic (Working heart) ---
+        function likePost(btn) {
+            if (btn.innerHTML == "🤍") {
+                btn.innerHTML = "❤️";
+                btn.style.color = "red";
+            } else {
+                btn.innerHTML = "🤍";
+                btn.style.color = "white";
+            }
+        }
+    </script>
+</body>
+</html>
